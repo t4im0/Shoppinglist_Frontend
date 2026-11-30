@@ -8,11 +8,20 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 export default defineConfig({
   plugins: [
     vue(),
-    vueDevTools(),
+    // Die Devtools werden in den Tests nicht gebraucht
+    !process.env.VITEST && vueDevTools(),
   ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+  // Vitest: Komponenten laufen in einem simulierten Browser (jsdom)
+  test: {
+    environment: 'jsdom',
+    include: ['tests/**/*.test.js'],
+    env: {
+      VITE_API_URL: 'http://api.test',
     },
   },
 })
