@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { findeListe } from '../data/store'
+import { findeListe, produktErledigtSetzen } from '../data/store'
 
 const OHNE_MARKT = 'Ohne Markt'
 
@@ -23,6 +23,16 @@ const gruppen = computed(() => {
       return a.markt.localeCompare(b.markt)
     })
 })
+
+// Abhaken wird wie in der Listenansicht im Backend gespeichert
+async function erledigtSetzen(produkt, erledigt) {
+  try {
+    await produktErledigtSetzen(liste.value.id, produkt, erledigt)
+  } catch (error) {
+    console.log('error', error)
+    alert('Der Status konnte nicht gespeichert werden.')
+  }
+}
 </script>
 
 <template>
@@ -37,7 +47,7 @@ const gruppen = computed(() => {
       <h2>{{ gruppe.markt }} <span class="gedimmt">({{ gruppe.produkte.length }})</span></h2>
       <ul class="karten">
         <li v-for="produkt in gruppe.produkte" :key="produkt.id" class="karte produkt" :class="{ erledigt: produkt.erledigt }">
-          <input v-model="produkt.erledigt" type="checkbox" />
+          <input :checked="produkt.erledigt" type="checkbox" @change="erledigtSetzen(produkt, $event.target.checked)" />
           <div class="produkt-text">
             <strong>{{ produkt.menge }} × {{ produkt.name }}</strong>
             <div v-if="produkt.notiz" class="gedimmt">{{ produkt.notiz }}</div>

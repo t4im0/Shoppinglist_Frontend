@@ -49,6 +49,12 @@ export function listenLeeren() {
   ladestatus.value = 'laden'
 }
 
+// "1 Produkt", "2 Produkte"
+export function anzahlProdukte(liste) {
+  const anzahl = liste.produkte.length
+  return `${anzahl} ${anzahl === 1 ? 'Produkt' : 'Produkte'}`
+}
+
 export function findeListe(id) {
   return listen.find((liste) => liste.id === Number(id))
 }

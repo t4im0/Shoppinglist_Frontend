@@ -35,7 +35,8 @@ describe('ListenView', () => {
     const karten = wrapper.findAll('li.karte')
     expect(karten).toHaveLength(2)
     expect(karten[0].text()).toContain('Wocheneinkauf')
-    expect(karten[0].text()).toContain('1 Produkte')
+    expect(karten[0].text()).toContain('1 Produkt')
+    expect(karten[0].text()).not.toContain('1 Produkte')
     expect(karten[0].find('a').attributes('href')).toBe('/listen/1')
     // Eigene Listen kann man löschen, geteilte nur verlassen
     expect(karten[0].text()).toContain('Löschen')

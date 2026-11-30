@@ -100,7 +100,9 @@ async function loeschen(produkt) {
     <p v-if="!besitzer" class="geteilt">Geteilt von {{ liste.owner }}</p>
     <p v-else-if="liste.mitglieder?.length" class="geteilt">Geteilt mit {{ liste.mitglieder.join(', ') }}</p>
 
-    <p v-if="liste.produkte.length === 0" class="gedimmt">Noch keine Produkte in dieser Liste.</p>
+    <p v-if="liste.produkte.length === 0" class="gedimmt">
+      Noch keine Produkte in dieser Liste. Mit „+ Produkt“ trägst du das erste ein.
+    </p>
     <template v-else>
       <SuchLeiste v-model="filter" platzhalter="Produkte durchsuchen …" />
       <p v-if="gefilterteProdukte.length === 0" class="gedimmt">Kein Produkt passt zu deiner Suche.</p>

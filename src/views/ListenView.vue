@@ -3,7 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
   listen, listeAnlegen, listeUmbenennen, listeLoeschen, leererFilter, filterAktiv, listenFiltern,
-  binBesitzer, meineKennung, mitgliedEntfernen,
+  binBesitzer, meineKennung, mitgliedEntfernen, anzahlProdukte,
 } from '../data/store'
 import SuchLeiste from '../components/SuchLeiste.vue'
 
@@ -70,7 +70,9 @@ async function verlassen(liste) {
     <button type="submit" class="primaer">Anlegen</button>
   </form>
 
-  <p v-if="listen.length === 0" class="gedimmt">Noch keine Einkaufslisten vorhanden.</p>
+  <p v-if="listen.length === 0" class="gedimmt">
+    Noch keine Einkaufslisten vorhanden. Gib oben einen Namen ein (z. B. „Wocheneinkauf“) und klicke auf „Anlegen“.
+  </p>
   <template v-else>
     <SuchLeiste v-model="filter" platzhalter="Listen und Produkte durchsuchen …" />
     <p v-if="gefiltert.length === 0" class="gedimmt">Keine Liste passt zu deiner Suche.</p>
@@ -86,7 +88,7 @@ async function verlassen(liste) {
       <template v-else>
         <RouterLink :to="`/listen/${liste.id}`" class="karte-titel">
           {{ liste.name }}
-          <span class="gedimmt">{{ liste.produkte.length }} Produkte</span>
+          <span class="gedimmt">{{ anzahlProdukte(liste) }}</span>
           <span v-if="!binBesitzer(liste)" class="geteilt">Geteilt von {{ liste.owner }}</span>
           <span v-else-if="liste.mitglieder?.length" class="geteilt">Geteilt mit {{ liste.mitglieder.length }} {{ liste.mitglieder.length === 1 ? 'Person' : 'Personen' }}</span>
           <span v-if="filterAktiv(filter) && treffer.length" class="treffer">

@@ -13,7 +13,8 @@ describe('HomeView', () => {
     angemeldet.value = false
     const wrapper = mount(HomeView, { global: { plugins: [await testRouter()] } })
 
-    expect(wrapper.text()).toContain('Melde dich an')
+    expect(wrapper.text()).toContain('Listen per Einladungslink')
+    expect(wrapper.text()).toContain('Okta')
     await wrapper.find('button').trigger('click')
     expect(anmelden).toHaveBeenCalled()
   })
