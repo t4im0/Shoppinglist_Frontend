@@ -57,6 +57,15 @@ describe('ListenView', () => {
     expect(wrapper.find('input[placeholder="Name der neuen Liste"]').element.value).toBe('')
   })
 
+  it('beschriftet die Eingabefelder für Screenreader', async () => {
+    listen.push({ id: 1, name: 'Party', owner: 'timo@example.com', mitglieder: [], produkte: [] })
+    const wrapper = await anzeigen()
+    expect(wrapper.find('form input').attributes('aria-label')).toBe('Name der neuen Liste')
+
+    await wrapper.findAll('button').find((b) => b.text() === 'Umbenennen').trigger('click')
+    expect(wrapper.find('li.karte form input').attributes('aria-label')).toBe('Neuer Name für Party')
+  })
+
   it('schickt keine Anfrage, wenn der Name leer ist', async () => {
     const wrapper = await anzeigen()
     await wrapper.find('input').setValue('   ')

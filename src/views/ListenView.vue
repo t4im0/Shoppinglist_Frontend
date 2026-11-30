@@ -66,7 +66,7 @@ async function verlassen(liste) {
   <h1>Einkaufslisten</h1>
 
   <form class="zeile" @submit.prevent="anlegen">
-    <input v-model="neuerName" placeholder="Name der neuen Liste" />
+    <input v-model="neuerName" placeholder="Name der neuen Liste" aria-label="Name der neuen Liste" />
     <button type="submit" class="primaer">Anlegen</button>
   </form>
 
@@ -81,7 +81,7 @@ async function verlassen(liste) {
   <ul class="karten">
     <li v-for="{ liste, treffer } in gefiltert" :key="liste.id" class="karte">
       <form v-if="bearbeiteId === liste.id" class="zeile" @submit.prevent="umbenennenSpeichern">
-        <input v-model="bearbeiteName" />
+        <input v-model="bearbeiteName" :aria-label="`Neuer Name für ${liste.name}`" />
         <button type="submit" class="primaer">Speichern</button>
         <button type="button" @click="bearbeiteId = null">Abbrechen</button>
       </form>

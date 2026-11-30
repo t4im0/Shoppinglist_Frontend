@@ -47,7 +47,11 @@ async function erledigtSetzen(produkt, erledigt) {
       <h2>{{ gruppe.markt }} <span class="gedimmt">({{ gruppe.produkte.length }})</span></h2>
       <ul class="karten">
         <li v-for="produkt in gruppe.produkte" :key="produkt.id" class="karte produkt" :class="{ erledigt: produkt.erledigt }">
-          <input :checked="produkt.erledigt" type="checkbox" @change="erledigtSetzen(produkt, $event.target.checked)" />
+          <input
+            :checked="produkt.erledigt"
+            type="checkbox"
+            :aria-label="`${produkt.name} als erledigt markieren`"
+            @change="erledigtSetzen(produkt, $event.target.checked)" />
           <div class="produkt-text">
             <strong>{{ produkt.menge }} × {{ produkt.name }}</strong>
             <div v-if="produkt.notiz" class="gedimmt">{{ produkt.notiz }}</div>

@@ -57,6 +57,11 @@ describe('ListeDetailView', () => {
     expect(wrapper.findAll('li.produkt')).toHaveLength(2)
   })
 
+  it('beschriftet die Abhak-Checkbox für Screenreader', async () => {
+    await anzeigen()
+    expect(wrapper.find('input[type="checkbox"]').attributes('aria-label')).toBe('Milch als erledigt markieren')
+  })
+
   it('hakt ein Produkt ab', async () => {
     axios.patch.mockResolvedValue({})
     await anzeigen()

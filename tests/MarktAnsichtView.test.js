@@ -42,6 +42,13 @@ describe('MarktAnsichtView', () => {
     expect(wrapper.findAll('h2').map((h) => h.text())).toEqual(['Aldi (1)', 'Rewe (1)', 'Ohne Markt (1)'])
   })
 
+  it('beschriftet alle Abhak-Checkboxen für Screenreader', async () => {
+    await anzeigen()
+    expect(wrapper.findAll('input[type="checkbox"]').map((c) => c.attributes('aria-label'))).toEqual([
+      'Äpfel als erledigt markieren', 'Milch als erledigt markieren', 'Brot als erledigt markieren',
+    ])
+  })
+
   it('speichert das Abhaken im Backend', async () => {
     axios.patch.mockResolvedValue({})
     await anzeigen()
