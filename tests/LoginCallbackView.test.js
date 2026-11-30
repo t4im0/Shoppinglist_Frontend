@@ -11,6 +11,7 @@ async function routerAuf(pfad) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
+      { path: '/', component: leer },
       { path: '/login/callback', component: LoginCallbackView },
       { path: '/listen', component: leer },
       { path: '/listen/:id', component: leer },
@@ -28,6 +29,14 @@ describe('LoginCallbackView', () => {
     mount(LoginCallbackView, { global: { plugins: [router] } })
     await flushPromises()
     expect(router.currentRoute.value.fullPath).toBe('/listen/5')
+  })
+
+  it('leitet ohne bestimmte Zielseite ins Hauptmenü', async () => {
+    loginAbschliessen.mockResolvedValueOnce('/')
+    const router = await routerAuf('/login/callback?code=abc&state=xyz')
+    mount(LoginCallbackView, { global: { plugins: [router] } })
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/')
   })
 
   it('zeigt einen Fehler, wenn die Anmeldung fehlschlägt', async () => {

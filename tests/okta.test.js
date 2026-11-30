@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Ersatz für das Okta-SDK: merkt sich die Optionen und simuliert den Login-Rücksprung
-const sdk = vi.hoisted(() => ({ optionen: null, originalUri: '/listen/5', aufrufe: [] }))
+const sdk = vi.hoisted(() => ({ optionen: null, originalUri: '/listen/5', aufrufe: [], gemerkt: null }))
 vi.mock('@okta/okta-auth-js', () => ({
   OktaAuth: class {
     constructor(optionen) {
@@ -9,6 +9,8 @@ vi.mock('@okta/okta-auth-js', () => ({
       this.options = optionen
       this.authStateManager = { subscribe: () => {} }
     }
+    setOriginalUri(uri) { sdk.gemerkt = uri }
+    async signInWithRedirect() {}
     async handleLoginRedirect(...args) {
       sdk.aufrufe.push(args)
       const originalUri = args[1] || sdk.originalUri
@@ -19,7 +21,7 @@ vi.mock('@okta/okta-auth-js', () => ({
   },
 }))
 
-const { loginAbschliessen, sicheresZiel } = await import('../src/auth/okta.js')
+const { anmelden, loginAbschliessen, sicheresZiel } = await import('../src/auth/okta.js')
 
 beforeEach(() => {
   sdk.aufrufe = []
@@ -38,16 +40,29 @@ describe('Login-Rücksprung von Okta', () => {
     expect(await loginAbschliessen()).toBe('/listen/5')
   })
 
-  it('geht ohne gespeicherte Seite zur Listenübersicht', async () => {
+  it('führt zurück zu einem Einladungslink, von dem aus man zum Login geschickt wurde', async () => {
+    sdk.originalUri = '/einladung/abc'
+    expect(await loginAbschliessen()).toBe('/einladung/abc')
+  })
+
+  it('geht ohne gespeicherte Seite ins Hauptmenü', async () => {
     sdk.originalUri = undefined
-    expect(await loginAbschliessen()).toBe('/listen')
+    expect(await loginAbschliessen()).toBe('/')
+  })
+
+  it('der Anmelden-Button merkt sich das Hauptmenü als Ziel', async () => {
+    await anmelden()
+    expect(sdk.gemerkt).toBe('/')
+    await anmelden('/listen/7')
+    expect(sdk.gemerkt).toBe('/listen/7')
   })
 
   it('lässt nur Pfade innerhalb der App zu', () => {
     expect(sicheresZiel('/einladung/abc')).toBe('/einladung/abc')
-    expect(sicheresZiel('https://boese.example.com')).toBe('/listen')
-    expect(sicheresZiel('//boese.example.com')).toBe('/listen')
-    expect(sicheresZiel('(e,n)=>{t.replace(n||`/listen`)}')).toBe('/listen')
-    expect(sicheresZiel(() => {})).toBe('/listen')
+    expect(sicheresZiel('https://boese.example.com')).toBe('/')
+    expect(sicheresZiel('//boese.example.com')).toBe('/')
+    expect(sicheresZiel('(e,n)=>{t.replace(n||`/listen`)}')).toBe('/')
+    expect(sicheresZiel(() => {})).toBe('/')
+    expect(sicheresZiel(undefined)).toBe('/')
   })
 })

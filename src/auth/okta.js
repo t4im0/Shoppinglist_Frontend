@@ -23,9 +23,12 @@ export const oktaAuth = new OktaAuth({
 
 let zielNachLogin = null
 
-// Nur Pfade innerhalb der App zulassen ("/listen/5"), sonst zur Listenübersicht
+// Hauptmenü: Hier landet man nach dem Login, wenn man nicht von einer bestimmten Seite kam
+export const HAUPTMENUE = '/'
+
+// Nur Pfade innerhalb der App zulassen ("/listen/5"), sonst ins Hauptmenü
 export function sicheresZiel(uri) {
-  if (typeof uri !== 'string' || !uri.startsWith('/') || uri.startsWith('//')) return '/listen'
+  if (typeof uri !== 'string' || !uri.startsWith('/') || uri.startsWith('//')) return HAUPTMENUE
   return uri
 }
 
@@ -53,7 +56,9 @@ export async function authStarten() {
   angemeldet.value = await oktaAuth.isAuthenticated()
 }
 
-export function anmelden(zielseite = '/listen') {
+// Der Anmelden-Button führt danach ins Hauptmenü. Der Router übergibt stattdessen die geschützte
+// Seite, die aufgerufen wurde (z. B. einen Einladungslink), damit es nach dem Login dorthin zurückgeht.
+export function anmelden(zielseite = HAUPTMENUE) {
   oktaAuth.setOriginalUri(zielseite)
   return oktaAuth.signInWithRedirect()
 }
