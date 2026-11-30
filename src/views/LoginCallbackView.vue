@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { oktaAuth } from '../auth/okta'
+import { loginAbschliessen } from '../auth/okta'
 
 const router = useRouter()
 const fehler = ref('')
@@ -10,9 +10,7 @@ const fehler = ref('')
 // und gehen dann zur Seite, die vor dem Login aufgerufen wurde.
 onMounted(async () => {
   try {
-    await oktaAuth.handleLoginRedirect(undefined, (_oktaAuth, originalUri) => {
-      router.replace(originalUri || '/listen')
-    })
+    router.replace(await loginAbschliessen())
   } catch (error) {
     console.log('error', error)
     fehler.value = error.message

@@ -14,7 +14,29 @@ export const oktaAuth = new OktaAuth({
     token: { storageType: 'localStorage' },
     transaction: { storageType: 'localStorage' },
   },
+  // Okta ruft das nach dem Login mit der ursprünglich angeforderten Seite auf.
+  // Wir merken sie uns nur; die Weiterleitung übernimmt der Vue Router in LoginCallbackView.
+  restoreOriginalUri: async (_oktaAuth, originalUri) => {
+    zielNachLogin = originalUri
+  },
 })
+
+let zielNachLogin = null
+
+// Nur Pfade innerhalb der App zulassen ("/listen/5"), sonst zur Listenübersicht
+export function sicheresZiel(uri) {
+  if (typeof uri !== 'string' || !uri.startsWith('/') || uri.startsWith('//')) return '/listen'
+  return uri
+}
+
+// Wird auf /login/callback aufgerufen: tauscht den Code gegen Tokens und liefert die Seite,
+// auf die es danach gehen soll. Wichtig: handleLoginRedirect erwartet als 2. Argument einen
+// Pfad und keine Funktion, sonst landet der Quelltext der Funktion in der URL.
+export async function loginAbschliessen() {
+  zielNachLogin = null
+  await oktaAuth.handleLoginRedirect()
+  return sicheresZiel(zielNachLogin)
+}
 
 // Anmeldestatus für alle Komponenten
 export const angemeldet = ref(false)

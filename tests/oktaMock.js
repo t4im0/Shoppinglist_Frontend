@@ -14,3 +14,4 @@ export const accessToken = () => 'test-token'
 export const anmelden = vi.fn()
 export const abmelden = vi.fn()
 export const authStarten = vi.fn()
+export const loginAbschliessen = vi.fn(async () => '/listen')
